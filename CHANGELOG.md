@@ -1,3 +1,12 @@
+# [102.4.3](https://github.com/dhis2/line-listing-app/compare/v102.4.0...paho-v102.4.3) (2026-05-14) — PAHO
+
+
+### Features (PAHO)
+
+* render clickable enrollment link icon in "Ver caso" column (`PycMTTSyJjN`) for enrollment-type line lists
+* enrollment ID resolved from the attribute value when present; falls back to the `pi` (enrollment UID) system column when the attribute is empty
+* `pi` system column injected into analytics request for enrollment queries and hidden from the visible table
+
 # [102.4.0](https://github.com/dhis2/line-listing-app/compare/v102.3.0...v102.4.0) (2026-03-17)
 
 

@@ -1,0 +1,116 @@
+diff --git a/src/components/Visualization/Visualization.jsx b/src/components/Visualization/Visualization.jsx
+index 1dd7f464..46787450 100644
+--- a/src/components/Visualization/Visualization.jsx
++++ b/src/components/Visualization/Visualization.jsx
+@@ -4,6 +4,7 @@ import {
+     LEGEND_DISPLAY_STYLE_FILL,
+     LEGEND_DISPLAY_STYLE_TEXT,
+     VALUE_TYPE_NUMBER,
++    VALUE_TYPE_TEXT,
+     VALUE_TYPE_INTEGER,
+     VALUE_TYPE_INTEGER_POSITIVE,
+     VALUE_TYPE_INTEGER_NEGATIVE,
+@@ -345,7 +346,24 @@ export const Visualization = ({
+         })
+     }
+ 
+-    const formatCellValue = (value, header) => {
++    const formatCellValue = (value, header, row) => {
++        if (header?.name == "PycMTTSyJjN") {
++            let enrollmentId = value
++            if (!enrollmentId) {
++                const piIndex = data.headers.findIndex((h) => h.name === 'pi')
++                enrollmentId = piIndex !== -1 ? row[piIndex] : ''
++            }
++            if (!enrollmentId) return value
++            return (
++                <a href={"/dhis-web-capture/index.html#/enrollment?enrollmentId=" + enrollmentId} target="_blank" rel="noreferrer">
++                    <center>
++                        <svg fill="none" height="16" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg">
++                            <path d="m10 6h-4c-1.10457 0-2 .89543-2 2v10c0 1.1046.89543 2 2 2h10c1.1046 0 2-.8954 2-2v-4m-4-10h6m0 0v6m0-6-10 10" stroke="#4a5568" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
++                        </svg>
++                    </center>
++                </a>
++            )
++        }
+         if (header?.valueType === VALUE_TYPE_URL) {
+             return (
+                 <a href={value} target="_blank" rel="noreferrer">
+@@ -360,6 +378,7 @@ export const Visualization = ({
+     const cellValueShouldNotWrap = (header) =>
+         [
+             VALUE_TYPE_NUMBER,
++            VALUE_TYPE_TEXT,
+             VALUE_TYPE_INTEGER,
+             VALUE_TYPE_INTEGER_POSITIVE,
+             VALUE_TYPE_INTEGER_NEGATIVE,
+@@ -437,7 +456,7 @@ export const Visualization = ({
+             )
+         )
+ 
+-    const renderCellContent = ({ columnIndex, value, isUndefined, props }) => (
++    const renderCellContent = ({ columnIndex, value, isUndefined, props, row }) => (
+         <DataTableCell
+             {...props}
+             key={columnIndex}
+@@ -476,7 +495,7 @@ export const Visualization = ({
+                         : {}
+                 }
+             >
+-                {formatCellValue(value, data.headers[columnIndex])}
++                {formatCellValue(value, data.headers[columnIndex], row)}
+             </div>
+         </DataTableCell>
+     )
+@@ -539,6 +558,7 @@ export const Visualization = ({
+                         <DataTableHead ref={dataTableHeadRef}>
+                             <DataTableRow>
+                                 {data.headers.map((header, index) =>
++                                    header && header.name === 'pi' ? null :
+                                     header ? (
+                                         <DataTableColumnHeader
+                                             fixed
+@@ -595,6 +615,7 @@ export const Visualization = ({
+                                     dataTest="table-row"
+                                 >
+                                     {row.map((value, columnIndex) =>
++                                        data.headers[columnIndex]?.name === 'pi' ? null :
+                                         cellIsUndefined(
+                                             data.rowContext,
+                                             rowIndex,
+@@ -610,6 +631,7 @@ export const Visualization = ({
+                                                         value,
+                                                         isUndefined: true,
+                                                         props,
++                                                        row,
+                                                     })
+                                                 }
+                                             </Tooltip>
+@@ -617,6 +639,7 @@ export const Visualization = ({
+                                             renderCellContent({
+                                                 columnIndex,
+                                                 value,
++                                                row,
+                                             })
+                                         )
+                                     )}
+diff --git a/src/components/Visualization/analyticsQueryTools.js b/src/components/Visualization/analyticsQueryTools.js
+index 7f931b32..dbae62ee 100644
+--- a/src/components/Visualization/analyticsQueryTools.js
++++ b/src/components/Visualization/analyticsQueryTools.js
+@@ -88,9 +88,14 @@ export const getAdaptedVisualization = (visualization) => {
+     const dimensionHeadersMap = getHeadersMap(visualization)
+ 
+     const headers = [
++        ...(outputType === OUTPUT_TYPE_ENROLLMENT ? ['pi'] : []),
+         ...visualization[AXIS_ID_COLUMNS],
+         ...visualization[AXIS_ID_ROWS],
+-    ].map(({ dimension, program, programStage, repetition }) => {
++    ].map((item) => {
++        if (typeof item === 'string') {
++            return item
++        }
++        const { dimension, program, programStage, repetition } = item
+         const programStageId = programStage?.id
+ 
+         if (repetition?.indexes?.length) {

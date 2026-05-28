@@ -1,12 +1,12 @@
 {
     "name": "line-listing-app",
-    "version": "102.4.0",
+    "version": "102.4.3",
     "description": "DHIS2 Line Listing",
     "license": "BSD-3-Clause",
     "private": true,
     "scripts": {
         "deduplicate": "d2-app-scripts deduplicate",
-        "build": "d2-app-scripts build",
+        "build": "d2-app-scripts build && mkdir -p builds && cp -r build builds/v$(node -p \"require('./package.json').version\") && sh scripts/sync-build-to-vpd-dhis2-custom.sh",
         "start": "d2-app-scripts start",
         "test": "d2-app-scripts test",
         "deploy": "d2-app-scripts deploy",

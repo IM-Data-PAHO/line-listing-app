@@ -124,3 +124,9 @@ For each PR, a deploy preview is automatically generated and available at the fo
 ## Learn More
 
 This project was bootstrapped with [DHIS2 Application Platform](https://github.com/dhis2/app-platform).
+
+## PAHO Update Workflow
+
+For a repeatable release update + patch workflow (including `addEnrollmentLink.patch`), see:
+
+-   [docs/PAHO_UPDATE_WORKFLOW.md](docs/PAHO_UPDATE_WORKFLOW.md)

@@ -88,9 +88,14 @@ export const getAdaptedVisualization = (visualization) => {
     const dimensionHeadersMap = getHeadersMap(visualization)
 
     const headers = [
+        ...(outputType === OUTPUT_TYPE_ENROLLMENT ? ['pi'] : []),
         ...visualization[AXIS_ID_COLUMNS],
         ...visualization[AXIS_ID_ROWS],
-    ].map(({ dimension, program, programStage, repetition }) => {
+    ].map((item) => {
+        if (typeof item === 'string') {
+            return item
+        }
+        const { dimension, program, programStage, repetition } = item
         const programStageId = programStage?.id
 
         if (repetition?.indexes?.length) {

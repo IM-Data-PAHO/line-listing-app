@@ -4,6 +4,7 @@ import {
     LEGEND_DISPLAY_STYLE_FILL,
     LEGEND_DISPLAY_STYLE_TEXT,
     VALUE_TYPE_NUMBER,
+    VALUE_TYPE_TEXT,
     VALUE_TYPE_INTEGER,
     VALUE_TYPE_INTEGER_POSITIVE,
     VALUE_TYPE_INTEGER_NEGATIVE,
@@ -345,7 +346,45 @@ export const Visualization = ({
         })
     }
 
-    const formatCellValue = (value, header) => {
+    const formatCellValue = (value, header, row) => {
+        if (header?.name === 'PycMTTSyJjN') {
+            let enrollmentId = value
+            if (!enrollmentId) {
+                const piIndex = data.headers.findIndex((h) => h.name === 'pi')
+                enrollmentId = piIndex !== -1 ? row[piIndex] : ''
+            }
+            if (!enrollmentId) {
+                return value
+            }
+            return (
+                <a
+                    href={
+                        '/dhis-web-capture/index.html#/enrollment?enrollmentId=' +
+                        enrollmentId
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    <center>
+                        <svg
+                            fill="none"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            width="16"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <path
+                                d="m10 6h-4c-1.10457 0-2 .89543-2 2v10c0 1.1046.89543 2 2 2h10c1.1046 0 2-.8954 2-2v-4m-4-10h6m0 0v6m0-6-10 10"
+                                stroke="#4a5568"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="2"
+                            />
+                        </svg>
+                    </center>
+                </a>
+            )
+        }
         if (header?.valueType === VALUE_TYPE_URL) {
             return (
                 <a href={value} target="_blank" rel="noreferrer">
@@ -360,6 +399,7 @@ export const Visualization = ({
     const cellValueShouldNotWrap = (header) =>
         [
             VALUE_TYPE_NUMBER,
+            VALUE_TYPE_TEXT,
             VALUE_TYPE_INTEGER,
             VALUE_TYPE_INTEGER_POSITIVE,
             VALUE_TYPE_INTEGER_NEGATIVE,
@@ -437,7 +477,13 @@ export const Visualization = ({
             )
         )
 
-    const renderCellContent = ({ columnIndex, value, isUndefined, props }) => (
+    const renderCellContent = ({
+        columnIndex,
+        value,
+        isUndefined,
+        props,
+        row,
+    }) => (
         <DataTableCell
             {...props}
             key={columnIndex}
@@ -476,7 +522,7 @@ export const Visualization = ({
                         : {}
                 }
             >
-                {formatCellValue(value, data.headers[columnIndex])}
+                {formatCellValue(value, data.headers[columnIndex], row)}
             </div>
         </DataTableCell>
     )
@@ -539,7 +585,8 @@ export const Visualization = ({
                         <DataTableHead ref={dataTableHeadRef}>
                             <DataTableRow>
                                 {data.headers.map((header, index) =>
-                                    header ? (
+                                    header &&
+                                    header.name === 'pi' ? null : header ? (
                                         <DataTableColumnHeader
                                             fixed
                                             top="0"
@@ -595,11 +642,12 @@ export const Visualization = ({
                                     dataTest="table-row"
                                 >
                                     {row.map((value, columnIndex) =>
-                                        cellIsUndefined(
-                                            data.rowContext,
-                                            rowIndex,
-                                            columnIndex
-                                        ) ? (
+                                        data.headers[columnIndex]?.name ===
+                                        'pi' ? null : cellIsUndefined(
+                                              data.rowContext,
+                                              rowIndex,
+                                              columnIndex
+                                          ) ? (
                                             <Tooltip
                                                 content={i18n.t('No event')}
                                                 key={`${rowIndex}_${columnIndex}-tooltip`}
@@ -610,6 +658,7 @@ export const Visualization = ({
                                                         value,
                                                         isUndefined: true,
                                                         props,
+                                                        row,
                                                     })
                                                 }
                                             </Tooltip>
@@ -617,6 +666,7 @@ export const Visualization = ({
                                             renderCellContent({
                                                 columnIndex,
                                                 value,
+                                                row,
                                             })
                                         )
                                     )}
